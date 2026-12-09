@@ -42,12 +42,12 @@ self-host, change the domain and D1 IDs in `wrangler.jsonc`.
 
 ## Credits
 
-- **Chess pieces** — [cburnett](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett) by Colin M.L. Burnett, BSD 3-Clause. Full notice: `public/pieces/LICENSE.txt`.
-- **Stockfish.js 17.1** (lite, single-threaded) — [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), built from [official Stockfish](https://github.com/official-stockfish/Stockfish). GPLv3; the engine is a separate worker asset. Licenses: `public/stockfish/LICENSE.txt` and `public/stockfish/AUTHORS.txt`.
+- **Chess pieces** — [cburnett](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett) by Colin M.L. Burnett, BSD 3-Clause.
+- **Stockfish.js 17.1** (lite, single-threaded) — [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js), built from [official Stockfish](https://github.com/official-stockfish/Stockfish). GPLv3.
 - **chess.js** — Jeff Hlywa, BSD 2-Clause.
 - **SimpleWebAuthn** (browser and server) — Matthew Miller, MIT, including its bundled ASN.1/WebAuthn dependencies.
 - **ts-fsrs** — Open Spaced Repetition, MIT.
-- **Move sounds** — the `sfx` set by [Enigmahack](https://github.com/Enigmahack), from [Lichess](https://github.com/lichess-org/lila/tree/master/public/sound/sfx), AGPLv3+. Files: `public/sounds/`.
+- **Move sounds** — the `sfx` set by [Enigmahack](https://github.com/Enigmahack), from [Lichess](https://github.com/lichess-org/lila/tree/master/public/sound/sfx), AGPLv3+.
 
 Complete license texts are in
 [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), served at
