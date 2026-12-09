@@ -38,3 +38,59 @@ test('security headers keep the important CSP directives', () => {
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /X-Content-Type-Options: nosniff/);
 });
+
+const internalPages = [
+  '404.html',
+  'editor.html',
+  'home.html',
+  'login.html',
+  'settings.html',
+  'signup.html',
+  'studies.html',
+  'study.html',
+  'train.html',
+];
+
+test('internal pages are noindex and public pages are indexable', () => {
+  for (const file of internalPages) {
+    const html = readFileSync(join(publicDir, file), 'utf8');
+    assert.match(html, /<meta name="robots" content="noindex, nofollow"/, `${file} is indexable`);
+  }
+  for (const file of ['index.html', 'privacy.html', 'terms.html']) {
+    const html = readFileSync(join(publicDir, file), 'utf8');
+    assert.match(html, /<meta name="robots" content="index, follow"/, `${file} is not indexable`);
+  }
+});
+
+test('landing page has canonical, Open Graph, and Twitter metadata', () => {
+  const html = readFileSync(join(publicDir, 'index.html'), 'utf8');
+  assert.match(html, /<link rel="canonical" href="https:\/\/renshuchess\.davidmartins\.net\/" \/>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/renshuchess\.davidmartins\.net\/og\.png" \/>/);
+  assert.match(html, /<meta property="og:image:width" content="1200" \/>/);
+  assert.match(html, /<meta property="og:image:height" content="630" \/>/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
+  const png = readFileSync(join(publicDir, 'og.png'));
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+});
+
+test('robots.txt blocks internal pages and points at a complete sitemap', () => {
+  const robots = readFileSync(join(publicDir, 'robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap: https:\/\/renshuchess\.davidmartins\.net\/sitemap\.xml/);
+  for (const file of internalPages) {
+    assert.ok(robots.includes(`Disallow: /${file}`), `robots.txt does not block ${file}`);
+  }
+
+  const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(locs, [
+    'https://renshuchess.davidmartins.net/',
+    'https://renshuchess.davidmartins.net/privacy.html',
+    'https://renshuchess.davidmartins.net/terms.html',
+  ]);
+  for (const loc of locs) {
+    const path = new URL(loc).pathname;
+    const target = path === '/' ? 'index.html' : path.slice(1);
+    assert.ok(existsSync(join(publicDir, target)), `sitemap points at missing ${loc}`);
+  }
+});
