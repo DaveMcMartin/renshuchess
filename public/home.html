@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Train — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/home.html" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="nav-link is-active" href="/home.html">Train</a>
+          <a class="nav-link" href="/studies.html">Studies</a>
+        </nav>
+        <div class="nav-user">
+          <a class="user-chip" href="/settings.html" title="Account settings" data-user-name>Account</a>
+          <button class="icon-btn" type="button" data-logout aria-label="Sign out" title="Sign out">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page home-page">
+      <div class="home-heading">
+        <div>
+          <div class="eyebrow" id="home-date"></div>
+          <h1 id="home-greeting">Welcome.</h1>
+          <p class="page-subtitle" id="home-subtitle"></p>
+        </div>
+        <div class="home-head-actions">
+          <a class="btn btn-quiet" href="/studies.html">Studies</a>
+        </div>
+      </div>
+
+      <section class="due-hero" id="due-hero">
+        <div class="due-hero-copy">
+          <div class="eyebrow" id="due-eyebrow">Review queue</div>
+          <div class="due-number" id="due-number">0</div>
+          <div class="due-label" id="due-label">lines due</div>
+        </div>
+        <div class="due-hero-side" id="due-side"></div>
+      </section>
+
+      <div class="home-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Due lines</h2>
+            <span class="count-pill" id="due-count">0</span>
+          </div>
+          <div id="due-list"></div>
+          <p class="panel-foot" id="due-foot" hidden></p>
+        </section>
+
+        <aside class="home-side">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>New lines</h2>
+              <span class="count-pill" id="new-count">0</span>
+            </div>
+            <div id="new-list"></div>
+            <p class="panel-foot" id="new-foot" hidden></p>
+          </section>
+
+          <section class="tip-card" id="passkey-tip" hidden>
+            <div class="eyebrow">One-tap sign-in</div>
+            <h3>Add a passkey</h3>
+            <p>Skip the email link next time. A passkey keeps your account secure and signs you in with Face ID, Touch ID, or your device PIN.</p>
+            <a class="btn btn-small btn-quiet" href="/settings.html">Set up a passkey</a>
+          </section>
+
+          <section class="tip-card">
+            <div class="eyebrow">A small habit</div>
+            <h3>Ten minutes a day</h3>
+            <p>Reviewing a few lines daily beats one long session. The schedule will keep the load gentle.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/js/pages/home.js"></script>
+  </body>
+</html>

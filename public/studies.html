@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Studies — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/home.html" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="nav-link" href="/home.html">Train</a>
+          <a class="nav-link is-active" href="/studies.html">Studies</a>
+        </nav>
+        <div class="nav-user">
+          <a class="user-chip" href="/settings.html" title="Account settings" data-user-name>Account</a>
+          <button class="icon-btn" type="button" data-logout aria-label="Sign out" title="Sign out">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Your library</div>
+          <h1>Studies</h1>
+          <p class="page-subtitle">Repertoires, grouped into chapters and trainable lines.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" type="button" id="new-study">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            New study
+          </button>
+        </div>
+      </div>
+      <div id="studies-content"></div>
+    </main>
+
+    <dialog class="modal" id="new-study-dialog">
+      <div class="modal-card">
+        <form novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">New study</div>
+              <h2 class="modal-title">Name your repertoire.</h2>
+            </div>
+            <button class="icon-btn" type="button" data-close aria-label="Close">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <label class="field">
+            <span>Title</span>
+            <input name="title" type="text" maxlength="100" required placeholder="e.g. White repertoire" autofocus />
+          </label>
+          <label class="field">
+            <span>Description <small>optional</small></span>
+            <textarea name="description" rows="3" maxlength="500" placeholder="What is this study for?"></textarea>
+          </label>
+          <p class="form-error" hidden></p>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" data-close>Cancel</button>
+            <button class="btn btn-primary" type="submit">Create study</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/js/pages/studies.js"></script>
+  </body>
+</html>

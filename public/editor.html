@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Edit line — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/home.html" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="nav-link" href="/home.html">Train</a>
+          <a class="nav-link is-active" href="/studies.html">Studies</a>
+        </nav>
+        <div class="nav-user">
+          <a class="user-chip" href="/settings.html" title="Account settings" data-user-name>Account</a>
+          <button class="icon-btn" type="button" data-logout aria-label="Sign out" title="Sign out">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page editor-page">
+      <div class="editor-crumbs">
+        <a id="study-link" href="/studies.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+          <span id="study-link-title">Study</span>
+        </a>
+        <span>/</span>
+        <span id="chapter-title"></span>
+      </div>
+      <div class="editor-title-row">
+        <input class="title-input" id="line-title" type="text" maxlength="100" aria-label="Line title" />
+        <div class="editor-title-actions">
+          <span class="status status-new" id="line-status">New line</span>
+          <button class="icon-btn" type="button" id="delete-line" aria-label="Delete line" title="Delete line">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v5M14 11v5"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-board-col">
+          <div class="board-eval-wrap">
+            <div class="board-frame"><div id="edit-board"></div></div>
+            <div class="eval-bar" id="eval-bar" hidden><div class="eval-fill" id="eval-fill"></div></div>
+          </div>
+          <div class="board-tools">
+            <button class="btn btn-small" type="button" id="flip-board">Flip</button>
+            <button class="btn btn-small" type="button" id="undo-move" disabled>Undo</button>
+            <button class="btn btn-small" type="button" id="engine-toggle">Engine off</button>
+          </div>
+          <div class="engine-panel" id="engine-panel" hidden>
+            <div class="engine-head">
+              <span class="eyebrow">Stockfish 17 · lite</span>
+              <span class="engine-depth">Depth 13 · runs locally</span>
+            </div>
+            <div class="engine-pvs" id="engine-pvs">
+              <div class="engine-line">Enable the engine to analyse this position.</div>
+            </div>
+          </div>
+          <div class="editor-hint">Play moves on the board to extend the line. Click any move to write a note.</div>
+        </section>
+
+        <aside class="editor-side">
+          <div class="panel editor-panel">
+            <div class="panel-head">
+              <h2>Line</h2>
+              <span class="count-pill" id="move-count">0 plies</span>
+            </div>
+            <div class="line-settings">
+              <label class="field compact">
+                <span>You play</span>
+                <select id="side-select">
+                  <option value="white">White</option>
+                  <option value="black">Black</option>
+                </select>
+              </label>
+              <details class="advanced">
+                <summary>Starting position</summary>
+                <div class="fen-row">
+                  <input id="fen-input" class="mono" aria-label="Starting FEN" />
+                  <button class="btn btn-small" type="button" id="apply-fen">Apply</button>
+                </div>
+                <p class="field-note">Changing the position clears the moves in this line.</p>
+              </details>
+            </div>
+            <div class="move-list" id="move-list"></div>
+            <div class="comment-box" id="comment-box" hidden>
+              <div class="comment-head">
+                <span>Note on <strong id="comment-move"></strong></span>
+                <span class="comment-hint">optional</span>
+              </div>
+              <textarea id="comment-input" rows="3" maxlength="2000" placeholder="Why this move? A plan, a trap, a memory hook…"></textarea>
+              <div class="comment-foot">
+                <button class="btn btn-small btn-danger-quiet" type="button" id="truncate-move">Delete this move and the rest</button>
+              </div>
+            </div>
+            <div class="editor-actions">
+              <span class="save-state" id="save-state">All changes saved</span>
+              <button class="btn btn-primary" type="button" id="save-line" disabled>Save line</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <dialog class="modal" id="confirm-dialog">
+      <div class="modal-card">
+        <h2 class="modal-title" data-confirm-title></h2>
+        <p class="modal-text" data-confirm-body></p>
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" data-cancel>Cancel</button>
+          <button class="btn btn-primary" type="button" data-confirm>Confirm</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/js/pages/editor.js"></script>
+  </body>
+</html>

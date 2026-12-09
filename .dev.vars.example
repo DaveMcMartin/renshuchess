@@ -1,0 +1,4 @@
+# Copy this file to .dev.vars for local development.
+# These are Cloudflare Turnstile's official "always passes" test credentials.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

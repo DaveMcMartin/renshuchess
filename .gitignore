@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Generated vendor assets (run: npm run vendor)
+public/js/vendor/
+public/stockfish/stockfish.js
+public/stockfish/stockfish.wasm
+
+# Local Cloudflare state, databases, and email outbox
+.wrangler/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local secrets and environment overrides
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test output and coverage
+coverage/
+*.lcov
+test-results/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+tmp/
+temp/
+.cache/
+
+# OS and editor files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

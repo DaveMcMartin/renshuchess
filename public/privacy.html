@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Privacy — Renshuchess</title>
+    <meta name="description" content="What Renshuchess stores, why it stores it, and how to export or delete it." />
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Renshuchess home">
+        <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+        <span>Renshuchess</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/privacy.html" aria-current="page">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="https://github.com/DaveMcMartin/renshuchess" target="_blank" rel="noreferrer">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page legal-page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Legal</div>
+          <h1>Privacy</h1>
+          <p class="page-subtitle">What is stored, why it is stored, and how to take it with you or delete it.</p>
+        </div>
+      </div>
+
+      <article class="panel legal-body">
+        <p class="legal-meta">Last updated: 9 December 2026</p>
+
+        <section>
+          <h2>The short version</h2>
+          <p>Renshuchess has no advertising, no analytics, and no tracking scripts. We store only what is needed to run your account and training: your name, email, sign-in security records, your studies and lines, and your review history.</p>
+          <p>You can download everything from <a href="/settings.html">Settings</a>, and you can permanently delete your account and all of its data from the same page. The application source and database schema are public on <a href="https://github.com/DaveMcMartin/renshuchess" target="_blank" rel="noreferrer">GitHub</a>.</p>
+          <p>This policy covers the hosted instance at <strong>renshuchess.davidmartins.net</strong>. If you use a copy hosted by someone else, that operator is responsible for its data practices.</p>
+        </section>
+
+        <section>
+          <h2>What we store</h2>
+          <h3>Account and sign-in data</h3>
+          <ul>
+            <li>Your name, email address, the time your email was verified, and the time your account was created.</li>
+            <li>Passkey records: credential ID, public key, signature counter, transport hints, creation time, and last-used time. Private keys stay in your device or password manager and are never sent to us.</li>
+            <li>Session records: a SHA-256 hash of the session token, plus creation and expiry times. The raw session token lives only in your browser's HttpOnly cookie.</li>
+            <li>One-time sign-in links: a SHA-256 hash of the token, the email address, creation and expiry times, and whether it was used. Raw magic-link tokens are never stored.</li>
+            <li>Short-lived WebAuthn challenge values used while registering or signing in with a passkey.</li>
+          </ul>
+
+          <h3>Your training data</h3>
+          <ul>
+            <li>Studies, chapters, and lines: titles, descriptions, order, starting position, chosen side, moves, and per-move notes.</li>
+            <li>FSRS scheduling data for each line, including due date, stability, difficulty, repetitions, lapses, and last rating.</li>
+            <li>Every review you log: rating, time, elapsed days, scheduled interval, and scheduler state.</li>
+          </ul>
+
+          <h3>Security and anti-abuse data</h3>
+          <ul>
+            <li>Rate-limit counters keyed by email address or IP address. These expire after 24 hours and are used to stop sign-in spam.</li>
+            <li>Cloudflare Turnstile challenge results when you request a sign-in link. Turnstile is provided by Cloudflare and may process browser and device signals to decide whether the request is human. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer">Cloudflare's privacy policy</a>.</li>
+            <li>Cloudflare, as our hosting provider, may process request metadata such as IP address, user agent, requested URL, timestamps, and error logs for security and operations. Our own Worker logs are limited to operational events such as email message IDs and errors; they do not contain your studies or notes. We do not use any of this to build profiles or track you across sites.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Cookies and browser storage</h2>
+          <p>Renshuchess sets two first-party cookies and does not use localStorage, sessionStorage, or IndexedDB for tracking:</p>
+          <ul>
+            <li><strong>__Host-rc_session</strong> — your signed-in session. HttpOnly, Secure, SameSite=Lax, up to 30 days. It is removed when you sign out or delete your account.</li>
+            <li><strong>__Host-rc_pk</strong> — a short-lived challenge cookie used while registering or signing in with a passkey. It expires after 5 minutes.</li>
+          </ul>
+          <p>Cloudflare Turnstile may set its own cookies or use browser storage as part of its challenge. Stockfish, Lichess sounds, chess pieces, and the rest of the app are served from this site; loading them does not contact Lichess or any analytics service.</p>
+        </section>
+
+        <section>
+          <h2>Who processes your data</h2>
+          <p>We do not sell data, share it for advertising, or use it to train anything. The services involved in running this instance are:</p>
+          <ul>
+            <li><strong>Cloudflare</strong> — Workers hosting, D1 database, Email Sending for sign-in links, and Turnstile for captcha checks. Cloudflare processes data on its global network, so data may be stored or processed outside your country.</li>
+            <li><strong>Your email provider</strong> — receives the sign-in email and can see that Renshuchess sent it.</li>
+            <li><strong>GitHub</strong> — only if you click a GitHub link. The app itself does not contact GitHub.</li>
+          </ul>
+          <p>No third-party analytics, advertising, CDN fonts, or external scripts are loaded. The only external script the app can load is Cloudflare Turnstile, from <code>challenges.cloudflare.com</code>.</p>
+        </section>
+
+        <section>
+          <h2>How long we keep it</h2>
+          <ul>
+            <li>Account and training data: until you delete your account.</li>
+            <li>Sessions: 30 days, or until you sign out.</li>
+            <li>Magic links: 15 minutes; used and expired links are cleaned up automatically.</li>
+            <li>WebAuthn challenges: 5 minutes.</li>
+            <li>Rate-limit counters: 24 hours.</li>
+            <li>Operational logs: kept only as long as needed for debugging and abuse prevention, subject to Cloudflare's retention controls.</li>
+            <li>Unverified accounts with no activity: deleted 7 days after creation.</li>
+            <li>Cloudflare may keep database backups or point-in-time recovery data under its own retention schedule. Those backups are not used to restore an individual deleted account and expire automatically.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Export and deletion</h2>
+          <p><strong>Export.</strong> In <a href="/settings.html">Settings</a>, “Download all my data” produces a ZIP containing your account record, a passkey summary (creation and last-used times), studies, chapters, lines, move JSON, review history, and one PGN per line grouped into study and chapter folders. The export is generated on demand and is not stored by us. For safety, security-only records — session token hashes, magic-link token hashes, WebAuthn challenge values, and passkey credential IDs, public keys, counters, and transport hints — are not included. Short-lived rate-limit counters are also excluded; they are anti-abuse state and expire within 24 hours.</p>
+          <p><strong>Deletion.</strong> “Delete my account” permanently removes the live database records for your account, sessions, magic-link tokens, passkey records, WebAuthn challenges, studies, chapters, lines, cards, reviews, and your email-based rate-limit row. There is no soft-delete and no recovery from the live database. Deletion is immediate. Backups held by Cloudflare age out on their own schedule.</p>
+        </section>
+
+        <section>
+          <h2>Security</h2>
+          <p>Sessions use random tokens stored only as SHA-256 hashes in HttpOnly, Secure, SameSite cookies. Magic links are one-time and short-lived. Passkey private keys never leave your authenticator. Requests are rate-limited, and the app sends a strict Content Security Policy. No system is perfect; if you find a security problem, please report it privately through <a href="https://github.com/DaveMcMartin/renshuchess/security/advisories/new" target="_blank" rel="noreferrer">GitHub Security Advisories</a>.</p>
+        </section>
+
+        <section>
+          <h2>Children</h2>
+          <p>Renshuchess is not directed at children under 13. Do not create an account for a child under 13. If you believe a child under 13 has an account, contact us and we will delete it.</p>
+        </section>
+
+        <section>
+          <h2>Your choices</h2>
+          <p>You can access and correct your name from the account data we hold by contacting us; you can download a complete copy and delete the account yourself at any time. If you need help or want to ask a privacy question, open an issue at <a href="https://github.com/DaveMcMartin/renshuchess/issues" target="_blank" rel="noreferrer">github.com/DaveMcMartin/renshuchess</a>. Please do not include sensitive personal information in a public issue; ask for a private channel first.</p>
+        </section>
+
+        <section>
+          <h2>Changes</h2>
+          <p>If this policy changes materially, the date at the top will change and the new version will be published here. Because the source is open, you can always inspect how the service actually works.</p>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="brand">
+        <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+        <span>Renshuchess</span>
+      </div>
+      <p>An open-source chess opening trainer. AGPL-3.0.</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">Credits</a>
+        <a href="https://github.com/DaveMcMartin/renshuchess" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

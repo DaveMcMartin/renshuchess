@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Create account — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body data-mode="signup">
+    <div class="auth-page">
+      <aside class="auth-aside">
+        <a class="brand brand-light" href="/" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <div class="auth-copy">
+          <div class="eyebrow">Spaced repetition for chess</div>
+          <h1>Learn it once.<br />Remember it for good.</h1>
+          <p>Build your repertoire, drill it move by move, and let a proper memory model decide what to review next.</p>
+        </div>
+        <div class="auth-board" id="auth-board" aria-hidden="true"></div>
+        <div class="auth-foot"><a href="https://github.com/DaveMcMartin/renshuchess" target="_blank" rel="noreferrer">Open source on GitHub</a> · AGPL-3.0 · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></div>
+      </aside>
+      <main class="auth-main">
+        <div class="auth-card" id="auth-card">
+          <div id="auth-panel">
+          <div class="auth-card-head">
+            <div class="eyebrow">Create your account</div>
+            <h2>Start remembering your lines.</h2>
+            <p>No password. We email you a link, and you can add a passkey after.</p>
+          </div>
+          <div class="auth-message" id="auth-message" hidden></div>
+          <form id="auth-form" novalidate>
+            <label class="field">
+              <span>Name</span>
+              <input name="name" type="text" autocomplete="name" maxlength="50" required placeholder="Your name" />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com" />
+            </label>
+            <div class="turnstile-slot" id="turnstile-slot"></div>
+            <p class="form-error" id="form-error" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Create account</button>
+          </form>
+          <p class="auth-switch">
+            Already have an account?
+            <a href="/login.html" id="auth-switch-link">Sign in</a>
+          </p>
+          <p class="auth-legal">
+            We only store your name, email, and the lines you write. No passwords, no tracking.<br />
+            <a href="https://github.com/DaveMcMartin/renshuchess" target="_blank" rel="noreferrer">Open source · AGPL-3.0</a>
+          </p>
+          </div>
+
+          <div id="auth-sent" hidden>
+            <div class="auth-card-head">
+              <div class="eyebrow">Check your inbox</div>
+              <h2>Your sign-in link is on its way.</h2>
+              <p>We sent a one-time link to <strong data-sent-email></strong>. It expires in 15 minutes.</p>
+            </div>
+            <div class="sent-mark" aria-hidden="true">✉</div>
+            <p class="auth-small">Open the link in this browser to finish signing in. If it does not arrive, check spam, then try again.</p>
+            <button class="btn btn-quiet btn-block" type="button" id="try-again">Use a different email</button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/js/pages/auth.js"></script>
+  </body>
+</html>

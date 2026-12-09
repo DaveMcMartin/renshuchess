@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Settings — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/home.html" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="nav-link" href="/home.html">Train</a>
+          <a class="nav-link" href="/studies.html">Studies</a>
+        </nav>
+        <div class="nav-user">
+          <a class="user-chip" href="/settings.html" title="Account settings" data-user-name>Account</a>
+          <button class="icon-btn" type="button" data-logout aria-label="Sign out" title="Sign out">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page settings-page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Account</div>
+          <h1>Settings</h1>
+          <p class="page-subtitle">Your identity, your passkeys, your data.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Account</h2></div>
+          <div class="settings-list">
+            <div class="settings-row"><span>Name</span><strong id="account-name"></strong></div>
+            <div class="settings-row"><span>Email</span><strong id="account-email"></strong></div>
+          </div>
+          <p class="settings-note">Your email is only used for sign-in links. We never send marketing email.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Your data</h2></div>
+          <p class="settings-note">Download a ZIP with your account records, studies, chapters, lines, and reviews as CSVs, plus every line as a PGN in study and chapter folders.</p>
+          <p class="settings-actions"><a class="btn btn-small btn-quiet" href="/api/account/export" download>Download all my data (.zip)</a></p>
+          <p class="settings-note">Read the <a href="/privacy.html">privacy policy</a> and <a href="/terms.html">terms</a>.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Passkeys</h2>
+            <button class="btn btn-small" type="button" id="add-passkey">Add passkey</button>
+          </div>
+          <div id="passkey-list"></div>
+          <p class="settings-note">Passkeys live on your device or password manager. You can always sign in with an email link instead.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Security</h2></div>
+          <div class="security-points">
+            <p>One-time email links expire after 15 minutes.</p>
+            <p>Sessions expire after 30 days.</p>
+            <p>Passkey credentials never leave your authenticator.</p>
+          </div>
+          <button class="btn btn-quiet" type="button" id="sign-out-settings">Sign out</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Delete account</h2></div>
+          <p class="settings-note">Permanently delete your account, every study, and every review. This cannot be undone. Download your data first if you want a copy.</p>
+          <button class="btn btn-danger settings-actions" type="button" id="delete-account">Delete my account</button>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="modal" id="delete-account-dialog">
+      <div class="modal-card">
+        <form id="delete-account-form" novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">Delete account</div>
+              <h2 class="modal-title">This cannot be undone.</h2>
+            </div>
+            <button class="icon-btn" type="button" data-close aria-label="Close">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <p class="modal-text">This permanently deletes:</p>
+          <ul class="delete-list">
+            <li>your name, email, and passkeys</li>
+            <li>every study, chapter, line, move, and note</li>
+            <li>your FSRS schedule and complete review history</li>
+            <li>all sign-in sessions and one-time links</li>
+          </ul>
+          <p class="modal-text">Type <strong id="delete-account-email"></strong> to confirm.</p>
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required />
+          </label>
+          <p class="form-error" hidden></p>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" data-close>Cancel</button>
+            <button class="btn btn-danger" type="submit" id="delete-account-submit" disabled>Delete forever</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="confirm-dialog">
+      <div class="modal-card">
+        <h2 class="modal-title" data-confirm-title></h2>
+        <p class="modal-text" data-confirm-body></p>
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" data-cancel>Cancel</button>
+          <button class="btn btn-primary" type="button" data-confirm>Confirm</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/js/pages/settings.js"></script>
+  </body>
+</html>

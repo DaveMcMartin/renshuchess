@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "renshuchess",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/"],
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "renshuchess",
+      "database_id": "4f36271b-1764-4768-b29f-05eef408c3e4",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "triggers": {
+    "crons": ["17 3 * * *"]
+  },
+  "vars": {
+    "RP_NAME": "Renshuchess",
+    "SEND_FROM": "login@renshuchess.davidmartins.net",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGk2wLi9bZJLkbjs"
+  },
+  "routes": [
+    {
+      "pattern": "renshuchess.davidmartins.net",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
