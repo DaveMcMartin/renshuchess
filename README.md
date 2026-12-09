@@ -5,10 +5,6 @@ and let FSRS-6 schedule the next review.
 
 Live at **https://renshuchess.davidmartins.net**
 
-Source and issues: **https://github.com/DaveMcMartin/renshuchess**
-
-Security reports: see [`SECURITY.md`](SECURITY.md).
-
 ## What it does
 
 - **Studies → chapters → lines.** Each line is a sequence of moves with an optional note on every ply and a selected training side. New lines can be built on the board or imported from PGN, including `{comments}`.
@@ -32,21 +28,6 @@ Each screen is a normal HTML document in `public/` with its own small page scrip
 There is no client-side router or SPA shell; dynamic IDs are query parameters
 (`study.html?id=...`, `train.html?id=...&mode=learn`). The API is a small
 hand-rolled router in `src/`. No ORM, no framework.
-
-## Account data
-
-- **Export.** `GET /api/account/export` returns a ZIP with CSV files for the account,
-  a passkey summary, studies, chapters, lines, and reviews, plus one PGN per line
-  under `studies/<study>/<chapter>/`. Security-only records are excluded: session
-  and magic-link token hashes, WebAuthn challenges, passkey credential IDs, public
-  keys, counters, and transport hints. Short-lived rate-limit counters are also
-  excluded; they expire within 24 hours.
-- **Deletion.** `DELETE /api/account` removes the user and all associated rows from
-  the live D1 database: sessions, magic links, passkeys, WebAuthn challenges, studies,
-  chapters, lines, cards, reviews, and the email rate-limit counter. There is no
-  soft-delete.
-- **Policies.** The privacy policy is served at `/privacy.html` and the terms at
-  `/terms.html`. Both are plain static pages in `public/`.
 
 ## Local development
 
@@ -72,15 +53,6 @@ Tests:
 ```sh
 npm test
 ```
-
-## Pull requests
-
-Pull requests are covered by three workflows and a template:
-
-- `CI` — unit/integration tests, JavaScript syntax, page bundling, and a Worker dry-run build.
-- `Security` — Gitleaks secret scanning and `npm audit` on every PR, push to `main`, and weekly.
-- `Dependency Review` — blocks high-severity vulnerable dependency changes.
-- The PR template asks for vendor, license/credit, and account-data checks.
 
 ## Configuration
 
