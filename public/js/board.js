@@ -8,6 +8,10 @@ function pieceSrc(color, type) {
   return `/pieces/${color === 'w' ? 'w' : 'b'}${PIECE_LETTER[type]}.svg`;
 }
 
+function reducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function createBoard(container, options = {}) {
   const state = {
     chess: new Chess(options.fen || undefined),
@@ -23,9 +27,14 @@ export function createBoard(container, options = {}) {
     arrow: null,
   };
   const timers = new Set();
+  let drag = null;
+  let suppressClick = false;
+  let skipAnimation = null;
+  let snapping = false;
 
   const boardEl = document.createElement('div');
   boardEl.className = 'board';
+  boardEl.classList.toggle('is-interactive', state.interactive);
   if (state.decorative) {
     boardEl.setAttribute('aria-hidden', 'true');
     boardEl.classList.add('is-decorative');
@@ -81,6 +90,36 @@ export function createBoard(container, options = {}) {
     );
   }
 
+  function slidePiece(from, to) {
+    const fromEl = boardEl.querySelector(`[data-square="${from}"]`);
+    const toEl = boardEl.querySelector(`[data-square="${to}"]`);
+    const piece = toEl?.querySelector('.piece');
+    if (!fromEl || !toEl || !piece) return;
+    const start = fromEl.getBoundingClientRect();
+    const end = toEl.getBoundingClientRect();
+    const dx = start.left - end.left;
+    const dy = start.top - end.top;
+    if (!dx && !dy) return;
+    piece.animate?.(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+      { duration: 180, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)' },
+    );
+  }
+
+  function animateMove(lastMove, castle) {
+    if (reducedMotion()) {
+      skipAnimation = null;
+      return;
+    }
+    if (skipAnimation && lastMove && skipAnimation.from === lastMove.from && skipAnimation.to === lastMove.to) {
+      skipAnimation = null;
+      return;
+    }
+    skipAnimation = null;
+    if (lastMove) slidePiece(lastMove.from, lastMove.to);
+    if (castle) slidePiece(castle.from, castle.to);
+  }
+
   function render() {
     const white = state.orientation === 'white';
     const ranks = white ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
@@ -111,6 +150,7 @@ export function createBoard(container, options = {}) {
           'sq',
           isLight ? 'is-light' : 'is-dark',
           isSelected ? 'is-selected' : '',
+          state.interactive && piece && piece.color === state.chess.turn() ? 'is-movable' : '',
           target ? (piece ? 'is-capture' : 'is-target') : '',
           state.lastMove && (state.lastMove.from === square || state.lastMove.to === square) ? 'is-last' : '',
           checkSquare === square ? 'is-check' : '',
@@ -171,11 +211,210 @@ export function createBoard(container, options = {}) {
     state.promo = null;
     state.selected = null;
     state.legal = [];
-    state.onMove?.({ from, to, promotion: promotion || null });
     render();
+    state.onMove?.({ from, to, promotion: promotion || null });
   }
 
+  function squareAt(clientX, clientY) {
+    const rect = boardEl.getBoundingClientRect();
+    if (clientX < rect.left || clientX >= rect.right || clientY < rect.top || clientY >= rect.bottom) return null;
+    const col = Math.min(7, Math.max(0, Math.floor(((clientX - rect.left) / rect.width) * 8)));
+    const row = Math.min(7, Math.max(0, Math.floor(((clientY - rect.top) / rect.height) * 8)));
+    const file = state.orientation === 'white' ? FILES[col] : FILES[7 - col];
+    const rank = state.orientation === 'white' ? 8 - row : row + 1;
+    return `${file}${rank}`;
+  }
+
+  function positionGhost(clientX, clientY) {
+    if (!drag?.ghost) return;
+    const { size, grabX, grabY } = drag;
+    const rect = boardEl.getBoundingClientRect();
+    const x = clientX - rect.left - grabX - size / 2;
+    const y = clientY - rect.top - grabY - size / 2;
+    drag.ghost.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function updateHover(clientX, clientY) {
+    const square = squareAt(clientX, clientY);
+    if (square === drag.hover) return;
+    boardEl.querySelector('.sq.is-drag-over')?.classList.remove('is-drag-over');
+    drag.hover = square;
+    if (square && state.legal.some((move) => move.to === square)) {
+      boardEl.querySelector(`[data-square="${square}"]`)?.classList.add('is-drag-over');
+    }
+  }
+
+  function startDrag(clientX, clientY) {
+    drag.active = true;
+    boardEl.classList.add('is-dragging');
+    try {
+      boardEl.setPointerCapture(drag.pointerId);
+    } catch {
+      // Pointer capture is best-effort; bubbling still works without it.
+    }
+    select(drag.from);
+
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-piece';
+    ghost.style.width = `${drag.size}px`;
+    ghost.style.height = `${drag.size}px`;
+    const img = document.createElement('img');
+    img.src = pieceSrc(drag.color, drag.type);
+    img.alt = '';
+    img.draggable = false;
+    ghost.append(img);
+    boardEl.append(ghost);
+    drag.ghost = ghost;
+    positionGhost(clientX, clientY);
+    boardEl.querySelector(`[data-square="${drag.from}"] .piece`)?.classList.add('is-drag-source');
+  }
+
+  function removeGhost(current) {
+    current.ghost?.remove();
+    boardEl.classList.remove('is-dragging');
+    boardEl.querySelector('.sq.is-drag-over')?.classList.remove('is-drag-over');
+  }
+
+  function snapGhost(current, square, done) {
+    if (!current.ghost) {
+      done();
+      return;
+    }
+    const size = boardEl.getBoundingClientRect().width / 8;
+    const [x, y] = point(square);
+    const transform = `translate(${x * size - size / 2}px, ${y * size - size / 2}px)`;
+    if (reducedMotion()) {
+      current.ghost.style.transform = transform;
+      done();
+      return;
+    }
+    current.ghost.style.transition = 'transform 90ms ease-out';
+    current.ghost.style.transform = transform;
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      done();
+    }, 95);
+    timers.add(timer);
+  }
+
+  boardEl.addEventListener('pointerdown', (event) => {
+    suppressClick = false;
+    if (!state.interactive || state.promo || drag || snapping) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const squareEl = event.target.closest('.sq');
+    if (!squareEl) return;
+    const from = squareEl.dataset.square;
+    const piece = state.chess.get(from);
+    if (!piece || piece.color !== state.chess.turn()) return;
+
+    const boardRect = boardEl.getBoundingClientRect();
+    const pieceRect = squareEl.querySelector('.piece')?.getBoundingClientRect();
+    drag = {
+      from,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      threshold: event.pointerType === 'touch' ? 8 : 4,
+      size: boardRect.width / 8,
+      grabX: pieceRect ? event.clientX - (pieceRect.left + pieceRect.width / 2) : 0,
+      grabY: pieceRect ? event.clientY - (pieceRect.top + pieceRect.height / 2) : 0,
+      color: piece.color,
+      type: piece.type,
+      active: false,
+      ghost: null,
+      hover: null,
+    };
+  });
+
+  boardEl.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < drag.threshold) return;
+      startDrag(event.clientX, event.clientY);
+    }
+    event.preventDefault();
+    positionGhost(event.clientX, event.clientY);
+    updateHover(event.clientX, event.clientY);
+  });
+
+  boardEl.addEventListener('pointerup', (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      drag = null;
+      return;
+    }
+    event.preventDefault();
+    suppressClick = true;
+    const clickTimer = setTimeout(() => {
+      suppressClick = false;
+      timers.delete(clickTimer);
+    }, 0);
+    timers.add(clickTimer);
+    const current = drag;
+    drag = null;
+    try {
+      boardEl.releasePointerCapture(event.pointerId);
+    } catch {
+      // The pointer may already be released.
+    }
+
+    const to = squareAt(event.clientX, event.clientY);
+    const target = to ? state.legal.find((move) => move.to === to) : null;
+    snapping = true;
+    if (!target) {
+      snapGhost(current, current.from, () => {
+        snapping = false;
+        removeGhost(current);
+        if (to !== current.from) clearSelection();
+      });
+      return;
+    }
+    snapGhost(current, to, () => {
+      snapping = false;
+      removeGhost(current);
+      if (target.promotion) {
+        state.selected = null;
+        state.legal = [];
+        state.promo = { from: current.from, to };
+        render();
+        return;
+      }
+      skipAnimation = { from: current.from, to };
+      const timer = setTimeout(() => {
+        skipAnimation = null;
+        timers.delete(timer);
+      }, 700);
+      timers.add(timer);
+      attempt(current.from, to, null);
+    });
+  });
+
+  boardEl.addEventListener('pointercancel', (event) => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const current = drag;
+    drag = null;
+    snapping = false;
+    removeGhost(current);
+    clearSelection();
+  });
+
+  function releaseOutside(event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const current = drag;
+    drag = null;
+    if (current.active) {
+      removeGhost(current);
+      clearSelection();
+    }
+  }
+  window.addEventListener('pointerup', releaseOutside);
+  window.addEventListener('pointercancel', releaseOutside);
+
   boardEl.addEventListener('click', (event) => {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
     if (!state.interactive) return;
     const promoButton = event.target.closest('[data-promo]');
     if (promoButton && state.promo) {
@@ -218,6 +457,19 @@ export function createBoard(container, options = {}) {
 
   return {
     setPosition(fen, extra = {}) {
+      const lastMove = 'lastMove' in extra ? extra.lastMove : state.lastMove;
+      let castle = null;
+      if (lastMove?.from && lastMove?.to) {
+        const mover = state.chess.get(lastMove.from);
+        const delta = FILES.indexOf(lastMove.to[0]) - FILES.indexOf(lastMove.from[0]);
+        if (mover?.type === 'k' && Math.abs(delta) === 2) {
+          const rank = lastMove.from[1];
+          castle =
+            delta > 0
+              ? { from: `h${rank}`, to: `f${rank}` }
+              : { from: `a${rank}`, to: `d${rank}` };
+        }
+      }
       try {
         state.chess = new Chess(fen);
       } catch {
@@ -229,6 +481,7 @@ export function createBoard(container, options = {}) {
       state.arrow = null;
       if ('lastMove' in extra) state.lastMove = extra.lastMove;
       render();
+      if (extra.animate !== false && lastMove) animateMove(lastMove, castle);
     },
     setArrow(from, to) {
       state.arrow = from && to ? { from, to } : null;
@@ -236,11 +489,24 @@ export function createBoard(container, options = {}) {
     },
     setInteractive(value) {
       state.interactive = value;
+      boardEl.classList.toggle('is-interactive', value);
       if (!value) {
+        drag = null;
+        snapping = false;
+        suppressClick = false;
         state.selected = null;
         state.legal = [];
         state.promo = null;
         render();
+        return;
+      }
+      // Update cursors without re-rendering, so a running move animation survives.
+      for (const squareEl of boardEl.querySelectorAll('.sq')) {
+        const piece = state.chess.get(squareEl.dataset.square);
+        squareEl.classList.toggle(
+          'is-movable',
+          !!piece && piece.color === state.chess.turn(),
+        );
       }
     },
     setOrientation(value) {
@@ -270,6 +536,9 @@ export function createBoard(container, options = {}) {
     destroy() {
       for (const timer of timers) clearTimeout(timer);
       timers.clear();
+      window.removeEventListener('pointerup', releaseOutside);
+      window.removeEventListener('pointercancel', releaseOutside);
+      drag = null;
       container.replaceChildren();
     },
   };

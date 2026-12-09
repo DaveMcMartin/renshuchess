@@ -151,6 +151,7 @@ async function main() {
             to: state.moves[state.moves.length - 1].uci.slice(2, 4),
           }
         : null,
+      animate: false,
     });
   }
 

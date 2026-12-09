@@ -929,6 +929,11 @@ button {
   overflow: hidden;
   user-select: none;
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.board.is-interactive {
+  touch-action: none;
 }
 
 .sq {
@@ -953,6 +958,16 @@ button {
   cursor: default;
 }
 
+.board.is-interactive .sq.is-movable {
+  cursor: grab;
+}
+
+.board.is-dragging,
+.board.is-dragging .sq,
+.board.is-dragging .sq.is-movable {
+  cursor: grabbing;
+}
+
 .piece {
   position: absolute;
   inset: 6%;
@@ -961,6 +976,35 @@ button {
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 2px 2px rgba(30, 22, 12, 0.22));
+}
+
+.piece.is-drag-source {
+  opacity: 0;
+}
+
+.drag-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 8px 10px rgba(30, 22, 12, 0.38));
+}
+
+.drag-piece img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sq.is-drag-over {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 1;
 }
 
 .sq.is-last::before {

@@ -7,14 +7,6 @@ Live at **https://renshuchess.davidmartins.net**.
 
 ![Renshuchess](public/og.png)
 
-## What it does
-
-Renshuchess turns your repertoire into studies, chapters, and lines. Built on the
-board or imported from PGN. Learn mode walks each line with animated arrows;
-quizzes and FSRS-6 schedule what to review next. Per-move notes, optional local
-Stockfish analysis, move sounds, magic-link and passkey sign-in, and one-click
-data export or deletion are included.
-
 ## Stack
 
 Cloudflare Workers and D1, plain HTML/CSS/ES modules. No frontend framework, no
