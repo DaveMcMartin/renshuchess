@@ -8,6 +8,7 @@
     "url": "git+https://github.com/DaveMcMartin/renshuchess.git"
   },
   "homepage": "https://renshuchess.davidmartins.net",
+  "funding": "https://github.com/sponsors/DaveMcMartin",
   "bugs": {
     "url": "https://github.com/DaveMcMartin/renshuchess/issues"
   },

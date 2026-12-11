@@ -447,6 +447,29 @@ button {
   gap: 6px;
 }
 
+.sponsor-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.sponsor-link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sponsor-link .icon {
+  width: 15px;
+  height: 15px;
+}
+
 .user-chip {
   max-width: 180px;
   overflow: hidden;
@@ -1213,8 +1236,12 @@ button {
   height: 15px;
 }
 
-.site-nav .github-link {
+.site-nav .nav-sponsor {
   margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.site-nav .github-link {
   color: var(--ink-soft);
 }
 
@@ -1531,6 +1558,30 @@ button {
 
 .cta-link:hover {
   color: var(--accent-ink);
+}
+
+.support {
+  width: min(1160px, calc(100% - 40px));
+  margin: 8px auto 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 40px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.support h2 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  margin: 8px 0 10px;
+}
+
+.support p {
+  color: var(--muted);
+  max-width: 54ch;
 }
 
 .site-footer {
@@ -2812,6 +2863,7 @@ button {
   align-items: start;
 }
 
+.settings-grid .panel-wide,
 .settings-grid .panel:last-child {
   grid-column: 1 / -1;
 }
@@ -3012,9 +3064,17 @@ button {
     top: -16px;
   }
 
+  .support,
   .cta-band {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .support {
+    padding: 28px;
+  }
+
+  .cta-band {
     padding: 34px;
   }
 
@@ -3043,6 +3103,18 @@ button {
 
   .user-chip {
     display: none;
+  }
+
+  .sponsor-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .page {
@@ -3135,9 +3207,14 @@ button {
   .hero,
   .how,
   .why,
+  .support,
   .site-footer,
   .cta-band {
     width: calc(100% - 28px);
+  }
+
+  .topbar .brand > span:last-child {
+    display: none;
   }
 
   .topbar-inner {

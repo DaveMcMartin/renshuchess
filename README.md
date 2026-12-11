@@ -53,6 +53,10 @@ Complete license texts are in
 [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt), served at
 `/THIRD_PARTY_NOTICES.txt`. Security reports: see [`SECURITY.md`](SECURITY.md).
 
+## Sponsorship
+
+Renshuchess is free to use and free to self-host. [GitHub Sponsors](https://github.com/sponsors/DaveMcMartin) pays for development time and the infrastructure that runs [renshuchess.davidmartins.net](https://renshuchess.davidmartins.net).
+
 ## License
 
 Renshuchess is licensed under the

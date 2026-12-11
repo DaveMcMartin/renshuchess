@@ -62,6 +62,33 @@ test('internal pages are noindex and public pages are indexable', () => {
   }
 });
 
+test('sponsorship points at GitHub Sponsors', () => {
+  const funding = readFileSync(new URL('../.github/FUNDING.yml', import.meta.url), 'utf8');
+  assert.match(funding, /^github:\s*DaveMcMartin\s*$/m);
+  const sponsor = 'https://github.com/sponsors/DaveMcMartin';
+  const pages = [
+    'index.html',
+    'privacy.html',
+    'terms.html',
+    'login.html',
+    'signup.html',
+    'home.html',
+    'studies.html',
+    'study.html',
+    'editor.html',
+    'train.html',
+    'settings.html',
+  ];
+  for (const file of pages) {
+    const html = readFileSync(join(publicDir, file), 'utf8');
+    assert.ok(html.includes(sponsor), `${file} is missing the sponsor link`);
+  }
+  const settings = readFileSync(join(publicDir, 'settings.html'), 'utf8');
+  assert.match(settings, /development time and the infrastructure/);
+  const landing = readFileSync(join(publicDir, 'index.html'), 'utf8');
+  assert.match(landing, /id="sponsor"/);
+});
+
 test('landing page has canonical, Open Graph, and Twitter metadata', () => {
   const html = readFileSync(join(publicDir, 'index.html'), 'utf8');
   assert.match(html, /<link rel="canonical" href="https:\/\/renshuchess\.davidmartins\.net\/" \/>/);
