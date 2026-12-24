@@ -273,6 +273,7 @@ export function createBoard(container, options = {}) {
     current.ghost?.remove();
     boardEl.classList.remove('is-dragging');
     boardEl.querySelector('.sq.is-drag-over')?.classList.remove('is-drag-over');
+    boardEl.querySelector('.piece.is-drag-source')?.classList.remove('is-drag-source');
   }
 
   function snapGhost(current, square, done) {

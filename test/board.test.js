@@ -136,6 +136,27 @@ test('an invalid drag returns the piece and clears the selection', async (t) => 
 
   assert.deepEqual(moves, []);
   assert.equal(el.querySelector('.is-selected'), null);
+  const piece = el.querySelector('[data-square="e2"] .piece');
+  assert.ok(piece);
+  assert.equal(piece.classList.contains('is-drag-source'), false);
+});
+
+test('dropping a piece back on its own square keeps it visible and selected', async (t) => {
+  const { board, moves, el } = makeBoard();
+  t.after(() => board.destroy());
+
+  const start = center(el, 'e2');
+  down(el, 'e2');
+  el.dispatchEvent(pointer('pointermove', start.x + 10, start.y));
+  up(el, 'e2');
+  await wait();
+
+  const piece = el.querySelector('[data-square="e2"] .piece');
+  assert.ok(piece);
+  assert.equal(piece.classList.contains('is-drag-source'), false);
+  assert.equal(el.querySelector('.drag-piece'), null);
+  assert.ok(el.querySelector('[data-square="e2"]').classList.contains('is-selected'));
+  assert.deepEqual(moves, []);
 });
 
 test('click-to-move still works after adding drag support', (t) => {
