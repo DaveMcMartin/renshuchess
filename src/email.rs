@@ -1,6 +1,7 @@
 use std::sync::Mutex;
+use std::time::Duration;
 
-use crate::config::{Config, SmtpConfig};
+use crate::config::{Config, MailgunConfig};
 use crate::error::AppError;
 
 #[derive(Clone, Debug)]
@@ -33,7 +34,7 @@ pub async fn send_magic_link(
         escaped = html_escape(link)
     );
 
-    let Some(smtp) = &config.smtp else {
+    let Some(mailgun) = &config.mailgun else {
         tracing::info!(%to, %link, "dev magic link");
         outbox.lock().expect("outbox").push(SentMail {
             to: to.to_string(),
@@ -42,7 +43,7 @@ pub async fn send_magic_link(
         return Ok(());
     };
 
-    send_smtp(smtp, &config.mail_from, to, subject, &text, &html)
+    send_mailgun(mailgun, &config.mail_from, to, subject, &text, &html)
         .await
         .map_err(|error| {
             tracing::error!(%error, "email send failed");
@@ -51,36 +52,44 @@ pub async fn send_magic_link(
     Ok(())
 }
 
-async fn send_smtp(
-    smtp: &SmtpConfig,
+async fn send_mailgun(
+    mailgun: &MailgunConfig,
     from: &str,
     to: &str,
     subject: &str,
     text: &str,
     html: &str,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    use lettre::message::{MultiPart, SinglePart, header::ContentType};
-    use lettre::transport::smtp::authentication::Credentials;
-    use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
-
-    let message = Message::builder()
-        .from(from.parse()?)
-        .to(to.parse()?)
-        .subject(subject)
-        .multipart(
-            MultiPart::alternative()
-                .singlepart(SinglePart::plain(text.to_string()))
-                .singlepart(
-                    SinglePart::builder()
-                        .header(ContentType::TEXT_HTML)
-                        .body(html.to_string()),
-                ),
-        )?;
-    let mailer = AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&smtp.host)?
-        .port(smtp.port)
-        .credentials(Credentials::new(smtp.username.clone(), smtp.password.clone()))
-        .build();
-    mailer.send(message).await?;
+    let body = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("from", from)
+        .append_pair("to", to)
+        .append_pair("subject", subject)
+        .append_pair("text", text)
+        .append_pair("html", html)
+        .finish();
+    let url = format!(
+        "{}/{}/messages",
+        mailgun.api_base.trim_end_matches('/'),
+        mailgun.domain.trim_matches('/')
+    );
+    let response = reqwest::Client::builder()
+        .timeout(Duration::from_secs(15))
+        .build()?
+        .post(url)
+        .basic_auth("api", Some(&mailgun.api_key))
+        .header(reqwest::header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .body(body)
+        .send()
+        .await?;
+    if !response.status().is_success() {
+        let status = response.status();
+        let body = response.text().await.unwrap_or_default();
+        return Err(format!(
+            "Mailgun API returned {status}: {}",
+            body.chars().take(300).collect::<String>()
+        )
+        .into());
+    }
     Ok(())
 }
 
@@ -99,19 +108,18 @@ mod tests {
     use crate::config::Config;
 
     #[tokio::test]
-    async fn smtp_failures_are_not_reported_as_sent() {
+    async fn mailgun_failures_are_not_reported_as_sent() {
         let config = Config {
             database_url: "sqlite::memory:".into(),
             listen_addr: "127.0.0.1:0".into(),
             app_origin: None,
             rp_name: "Renshuchess".into(),
-            mail_from: "login@example.test".into(),
+            mail_from: "Renshuchess <login@example.test>".into(),
             mail_daily_cap: 10,
-            smtp: Some(SmtpConfig {
-                host: "127.0.0.1".into(),
-                port: 0,
-                username: "user".into(),
-                password: "password".into(),
+            mailgun: Some(MailgunConfig {
+                api_key: "key".into(),
+                domain: "mg.example.test".into(),
+                api_base: "http://127.0.0.1:1".into(),
             }),
         };
         let outbox = Mutex::new(Vec::new());

@@ -28,9 +28,9 @@ async fn app_with_origin(origin: Option<&str>) -> TestApp {
         listen_addr: "127.0.0.1:0".into(),
         app_origin: origin.map(str::to_string),
         rp_name: "Renshuchess Test".into(),
-        mail_from: "login@example.test".into(),
+        mail_from: "Renshuchess <login@example.test>".into(),
         mail_daily_cap: 100,
-        smtp: None,
+        mailgun: None,
     };
     let pool = db::connect(&config.database_url, 5).await.unwrap();
     db::migrate(&pool).await.unwrap();

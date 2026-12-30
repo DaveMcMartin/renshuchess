@@ -773,9 +773,9 @@ mod tests {
             listen_addr: String::new(),
             app_origin: Some("http://localhost:8080".into()),
             rp_name: "Test".into(),
-            mail_from: "login@example.test".into(),
+            mail_from: "Renshuchess <login@example.test>".into(),
             mail_daily_cap: 0,
-            smtp: None,
+            mailgun: None,
         };
         let outbox = Mutex::new(Vec::new());
         let headers = HeaderMap::new();
