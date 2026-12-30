@@ -1,0 +1,111 @@
+{% include "app_top.html" %}
+    <main class="page settings-page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Account</div>
+          <h1>Settings</h1>
+          <p class="page-subtitle">Your identity, your passkeys, your data.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Account</h2></div>
+          <div class="settings-list">
+            <div class="settings-row"><span>Name</span><strong id="account-name">{{ user_name }}</strong></div>
+            <div class="settings-row"><span>Email</span><strong id="account-email">{{ email }}</strong></div>
+          </div>
+          <p class="settings-note">Your email is only used for sign-in links. We never send marketing email.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Your data</h2></div>
+          <p class="settings-note">Download a ZIP with your account records, studies, chapters, lines, and reviews as CSVs, plus every line as a PGN in study and chapter folders.</p>
+          <p class="settings-actions"><a class="btn btn-small btn-quiet" href="/api/account/export" download>Download all my data (.zip)</a></p>
+          <p class="settings-note">Read the <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Passkeys</h2>
+            <button class="btn btn-small" type="button" id="add-passkey">Add passkey</button>
+          </div>
+          <div id="passkey-list">
+            {% if passkeys.is_empty() %}
+            <div class="panel-empty">No passkeys yet. Add one for one-tap sign-in on this device.</div>
+            {% else %}
+            <div class="passkey-list">
+              {% for passkey in passkeys %}
+              <div class="passkey-row">
+                <span class="passkey-main">
+                  <strong>Passkey</strong>
+                  <small>Added {{ passkey.added }}{% if passkey.used != "" %} · last used {{ passkey.used }}{% endif %}</small>
+                </span>
+                <button class="btn btn-small btn-danger-quiet" type="button" popovertarget="remove-passkey-{{ passkey.id }}">Remove</button>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <p class="settings-note">Passkeys live on your device or password manager. You can always sign in with an email link instead.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Security</h2></div>
+          <div class="security-points">
+            <p>One-time email links expire after 15 minutes.</p>
+            <p>Sessions expire after 30 days.</p>
+            <p>Passkey credentials never leave your authenticator.</p>
+          </div>
+          <form method="post" action="/logout"><button class="btn btn-quiet" type="submit" id="sign-out-settings">Sign out</button></form>
+        </section>
+        <section class="panel panel-wide">
+          <div class="panel-head">
+            <h2>Sponsorship</h2>
+            <a class="btn btn-primary btn-small" href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer">Sponsor on GitHub</a>
+          </div>
+          <p class="settings-note">Sponsorship pays for development time and the infrastructure that runs this instance. Renshuchess stays free to use and free to self-host.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Delete account</h2></div>
+          <p class="settings-note">Permanently delete your account, every study, and every review. This cannot be undone. Download your data first if you want a copy.</p>
+          <button class="btn btn-danger settings-actions" type="button" popovertarget="delete-account-dialog">Delete my account</button>
+        </section>
+      </div>
+    </main>
+    {% for passkey in passkeys %}
+    <div class="modal" id="remove-passkey-{{ passkey.id }}" popover="auto">
+      <div class="modal-card">
+        <h2 class="modal-title">Remove this passkey?</h2>
+        <p class="modal-text">You will still be able to sign in with an email link. You can add another passkey later.</p>
+        <form method="post" action="/settings/passkeys/{{ passkey.id }}/delete">
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="remove-passkey-{{ passkey.id }}" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-danger" type="submit">Remove passkey</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="modal" id="delete-account-dialog" popover="auto">
+      <div class="modal-card">
+        <form id="delete-account-form" method="post" action="/settings/delete" novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">Delete account</div>
+              <h2 class="modal-title">This cannot be undone.</h2>
+            </div>
+            <button class="icon-btn" type="button" popovertarget="delete-account-dialog" popovertargetaction="hide" aria-label="Close">×</button>
+          </div>
+          <p class="modal-text">This permanently deletes your name, email, passkeys, studies, lines, notes, schedule, and review history.</p>
+          <p class="modal-text">Type <strong id="delete-account-email">{{ email }}</strong> to confirm.</p>
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" required />
+          </label>
+          <p class="form-error" hidden></p>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="delete-account-dialog" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-danger" type="submit" id="delete-account-submit">Delete forever</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="{{ "/js/passkey.js"|asset }}"></script>
+{% include "app_bottom.html" %}

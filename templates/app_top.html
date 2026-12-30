@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{ title }}</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ "/css/app.css"|asset }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/home" aria-label="Renshuchess home">
+          <span class="brand-mark"><img src="/pieces/wN.svg" alt="" /></span>
+          <span>Renshuchess</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a class="nav-link{% if active == "home" %} is-active{% endif %}" href="/home">Train</a>
+          <a class="nav-link{% if active == "studies" %} is-active{% endif %}" href="/studies">Studies</a>
+        </nav>
+        <div class="nav-user">
+          <a class="sponsor-link" href="https://github.com/sponsors/DaveMcMartin" target="_blank" rel="noreferrer" title="Sponsor on GitHub">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>Sponsor</span>
+          </a>
+          <a class="user-chip" href="/settings" title="Account settings" data-user-name>{{ user_name }}</a>
+          <form method="post" action="/logout">
+            <button class="icon-btn" type="submit" aria-label="Sign out" title="Sign out">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+    {% if flash != "" %}
+    <p class="auth-message{% if flash_ok %} is-success{% endif %}">{{ flash }}</p>
+    {% endif %}

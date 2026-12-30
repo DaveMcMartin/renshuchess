@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Confirm sign-in — Renshuchess</title>
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ "/css/app.css"|asset }}" />
+  </head>
+  <body>
+    <main class="auth-main magic-page">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <div class="eyebrow">Confirm sign-in</div>
+          <h2>Continue to Renshuchess?</h2>
+          <p>This sign-in link belongs to <strong>{{ email }}</strong>.</p>
+        </div>
+        <p class="auth-small">Continue only if you requested this link on this device. Confirming will sign this browser into that account.</p>
+        <form method="post" action="/auth/magic">
+          <input type="hidden" name="token" value="{{ token }}" />
+          <button class="btn btn-primary btn-block" type="submit">Confirm and sign in</button>
+        </form>
+        <p><a class="btn btn-quiet btn-block" href="/login">Cancel</a></p>
+      </div>
+    </main>
+  </body>
+</html>

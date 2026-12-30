@@ -1,0 +1,18 @@
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+    "GPL-3.0-or-later",
+    "MPL-2.0",
+    "0BSD",
+    "AGPL-3.0-only",
+]
+
+# Keep the notices comprehensive: no target filter, and include every dependency kind.
+ignore-build-dependencies = false
+ignore-dev-dependencies = false
+ignore-transitive-dependencies = false

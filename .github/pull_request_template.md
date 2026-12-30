@@ -4,8 +4,7 @@
 
 ## Checks
 
-- [ ] `npm test` passes
-- [ ] `npm run vendor` has been run if browser vendor assets changed
+- [ ] `cargo test` passes
 - [ ] No secrets, tokens, database IDs, or personal data were added
 - [ ] New dependencies have compatible licenses and are credited in `README.md` and `public/THIRD_PARTY_NOTICES.txt`
 - [ ] User-facing changes were checked logged out and logged in

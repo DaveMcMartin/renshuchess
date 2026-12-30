@@ -1,0 +1,177 @@
+{% include "app_top.html" %}
+    <main class="page">
+      <a class="crumb" href="/studies">← All studies</a>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Study</div>
+          <h1 id="study-title">{{ study_title }}</h1>
+          <p class="page-subtitle" id="study-subtitle">{% if study_description == "" %}No description yet.{% else %}{{ study_description }}{% endif %}</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-quiet" type="button" popovertarget="study-dialog">Edit</button>
+          <button class="btn btn-quiet btn-danger-quiet" type="button" popovertarget="delete-study">Delete</button>
+          <button class="btn btn-primary" type="button" popovertarget="chapter-dialog">Add chapter</button>
+        </div>
+      </div>
+      <div id="chapters">
+        {% if chapters.is_empty() %}
+        <div class="empty-state">
+          <h3>No chapters yet</h3>
+          <p>Chapters keep related lines together. Add one, then start playing moves onto the board.</p>
+          <button class="btn btn-primary" type="button" popovertarget="chapter-dialog">Add a chapter</button>
+        </div>
+        {% else %}
+        <div class="chapter-stack">
+          {% for chapter in chapters %}
+          <section class="chapter-card">
+            <div class="chapter-head">
+              <div>
+                <h2>{{ chapter.title }}</h2>
+                <span class="chapter-count">{{ chapter.lines.len() }} line{% if chapter.lines.len() != 1 %}s{% endif %}</span>
+              </div>
+              <div class="chapter-actions">
+                <button class="btn btn-small" type="button" popovertarget="add-line-{{ chapter.id }}">Add line</button>
+                <button class="btn btn-small" type="button" popovertarget="rename-{{ chapter.id }}" aria-label="Rename chapter" title="Rename chapter">Rename</button>
+                <button class="btn btn-small btn-danger-quiet" type="button" popovertarget="delete-chapter-{{ chapter.id }}" aria-label="Delete chapter" title="Delete chapter">Delete</button>
+              </div>
+            </div>
+            {% if chapter.lines.is_empty() %}
+            <div class="chapter-empty">No lines in this chapter yet.</div>
+            {% else %}
+            <div class="line-list">
+              {% for line in chapter.lines %}
+              <div class="line-row">
+                <a class="line-main" href="/editor/{{ line.id }}">
+                  <span class="line-title">{{ line.title }}</span>
+                  <span class="line-meta">{{ line.move_count }} move{% if line.move_count != 1 %}s{% endif %} <span class="side-badge side-{{ line.side }}">{{ line.side }}</span></span>
+                </a>
+                <span class="{{ line.due_class() }}">{{ line.due_label() }}</span>
+                <div class="line-actions">
+                  <a class="btn btn-small btn-primary" href="/train/{{ line.id }}{% if line.learning() %}?mode=learn{% endif %}">{% if line.learning() %}Learn{% else %}Train{% endif %}</a>
+                  <a class="btn btn-small" href="/editor/{{ line.id }}" aria-label="Edit line" title="Edit line">Edit</a>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="modal" id="add-line-{{ chapter.id }}" popover="auto">
+              <div class="modal-card">
+                <form method="post" action="/chapters/{{ chapter.id }}/lines" novalidate>
+                  <div class="modal-head">
+                    <div>
+                      <div class="eyebrow">{{ chapter.title }}</div>
+                      <h2 class="modal-title">Add a line.</h2>
+                    </div>
+                    <button class="icon-btn" type="button" popovertarget="add-line-{{ chapter.id }}" popovertargetaction="hide" aria-label="Close">×</button>
+                  </div>
+                  <label class="field"><span>Line title</span><input name="title" maxlength="100" placeholder="e.g. Main line" /></label>
+                  <label class="field">
+                    <span>You play</span>
+                    <select name="side"><option value="white">White</option><option value="black">Black</option></select>
+                  </label>
+                  <details class="advanced">
+                    <summary>Starting position</summary>
+                    <label class="field">
+                      <span>FEN <small>optional, defaults to the initial position</small></span>
+                      <input name="start_fen" class="mono" placeholder="Starting FEN" />
+                    </label>
+                  </details>
+                  <label class="field">
+                    <span>PGN <small>optional — imports moves and {notes}</small></span>
+                    <textarea name="pgn" rows="4" class="mono" placeholder="1. e4 c5 2. Nf3 {The Sicilian.}"></textarea>
+                    <input type="file" class="pgn-file" accept=".pgn,.txt,text/plain,application/x-chess-pgn" data-pgn-file aria-label="Import PGN from file" />
+                  </label>
+                  <div class="modal-actions">
+                    <button class="btn btn-quiet" type="button" popovertarget="add-line-{{ chapter.id }}" popovertargetaction="hide">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Open board</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="modal" id="rename-{{ chapter.id }}" popover="auto">
+              <div class="modal-card">
+                <form method="post" action="/chapters/{{ chapter.id }}" novalidate>
+                  <div class="modal-head">
+                    <div>
+                      <div class="eyebrow">Rename chapter</div>
+                      <h2 class="modal-title">{{ chapter.title }}</h2>
+                    </div>
+                    <button class="icon-btn" type="button" popovertarget="rename-{{ chapter.id }}" popovertargetaction="hide" aria-label="Close">×</button>
+                  </div>
+                  <label class="field"><span>Chapter title</span><input name="title" maxlength="100" required value="{{ chapter.title }}" /></label>
+                  <div class="modal-actions">
+                    <button class="btn btn-quiet" type="button" popovertarget="rename-{{ chapter.id }}" popovertargetaction="hide">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="modal" id="delete-chapter-{{ chapter.id }}" popover="auto">
+              <div class="modal-card">
+                <h2 class="modal-title">Delete this chapter?</h2>
+                <p class="modal-text">This chapter and every line inside it will be deleted.</p>
+                <form method="post" action="/chapters/{{ chapter.id }}/delete">
+                  <div class="modal-actions">
+                    <button class="btn btn-quiet" type="button" popovertarget="delete-chapter-{{ chapter.id }}" popovertargetaction="hide">Cancel</button>
+                    <button class="btn btn-danger" type="submit">Delete chapter</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </main>
+    <div class="modal" id="chapter-dialog" popover="auto">
+      <div class="modal-card">
+        <form method="post" action="/studies/{{ study_id }}/chapters" novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">New chapter</div>
+              <h2 class="modal-title">Group a set of lines.</h2>
+            </div>
+            <button class="icon-btn" type="button" popovertarget="chapter-dialog" popovertargetaction="hide" aria-label="Close">×</button>
+          </div>
+          <label class="field"><span>Chapter title</span><input name="title" maxlength="100" required placeholder="e.g. Italian Game" /></label>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="chapter-dialog" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-primary" type="submit">Create chapter</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal" id="study-dialog" popover="auto">
+      <div class="modal-card">
+        <form method="post" action="/studies/{{ study_id }}" novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">Study settings</div>
+              <h2 class="modal-title">{{ study_title }}</h2>
+            </div>
+            <button class="icon-btn" type="button" popovertarget="study-dialog" popovertargetaction="hide" aria-label="Close">×</button>
+          </div>
+          <label class="field"><span>Title</span><input name="title" maxlength="100" required value="{{ study_title }}" /></label>
+          <label class="field"><span>Description</span><textarea name="description" rows="3" maxlength="500">{{ study_description }}</textarea></label>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="study-dialog" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="modal" id="delete-study" popover="auto">
+      <div class="modal-card">
+        <h2 class="modal-title">Delete this study?</h2>
+        <p class="modal-text">This study and all its chapters, lines, and review history will be deleted. This cannot be undone.</p>
+        <form method="post" action="/studies/{{ study_id }}/delete">
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="delete-study" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-danger" type="submit">Delete study</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="{{ "/js/pgn-file.js"|asset }}" defer></script>
+{% include "app_bottom.html" %}

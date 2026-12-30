@@ -1,0 +1,129 @@
+{% include "app_top.html" %}
+    <main class="page train-page">
+      <div class="editor-crumbs">
+        <a href="/studies/{{ study_id }}">← {{ study_title }}</a>
+        <span>/</span>
+        <span>{{ chapter_title }}</span>
+      </div>
+      <div class="train-head">
+        <div>
+          <h1>{{ line_title }}</h1>
+          <p class="page-subtitle">{{ subtitle }}</p>
+        </div>
+        <div class="train-badges">
+          <span class="status{% if quiz %} status-quiz{% endif %}">{% if quiz %}Quiz{% else %}Learning{% endif %}</span>
+          <span class="side-badge side-{{ side }}">{{ side }}</span>
+        </div>
+      </div>
+      <div class="train-grid">
+        <section class="train-board-col">
+          <div class="board-frame">
+            {% if your_turn %}
+            <form method="post" action="/train/{{ line_id }}">
+              <input type="hidden" name="action" value="move" />
+              <input type="hidden" name="mode" value="{{ mode }}" />
+              <input type="hidden" name="ply" value="{{ ply }}" />
+              <input type="hidden" name="misses" value="{{ misses }}" />
+              <input type="hidden" name="queue" value="{% if queue %}1{% endif %}" />
+              <input type="hidden" name="sel" value="{{ sel }}" />
+              {% if promo != "" %}<input type="hidden" name="to" value="{{ promo }}" />{% endif %}
+              {{ board_html|safe }}
+            </form>
+            {% else %}
+            {{ board_html|safe }}
+            {% endif %}
+          </div>
+          <div class="train-status{% if status_kind != "" %} is-{{ status_kind }}{% endif %}" aria-live="polite">{{ status }}</div>
+          <div class="train-tools">
+            {% if hint %}
+            <form method="post" action="/train/{{ line_id }}">
+              <input type="hidden" name="action" value="hint" />
+              <input type="hidden" name="mode" value="learn" />
+              <input type="hidden" name="ply" value="{{ ply }}" />
+              <input type="hidden" name="misses" value="{{ misses }}" />
+              <input type="hidden" name="queue" value="{% if queue %}1{% endif %}" />
+              <button class="btn btn-small" type="submit">Play it for me</button>
+            </form>
+            {% endif %}
+            <span class="train-progress">{{ progress }}</span>
+          </div>
+        </section>
+        <aside class="train-side">
+          <div class="panel notes-panel">
+            <div class="panel-head">
+              <h2>Move notes</h2>
+              <span class="side-badge side-{{ side }}">{% if side == "black" %}Black{% else %}White{% endif %}</span>
+            </div>
+            <div class="notes">
+              {% if notes.is_empty() %}
+              <div class="panel-empty">Played moves and their notes will appear here.</div>
+              {% else %}
+              {% for row in notes %}
+              <div class="move-note">
+                <div class="note-moves">
+                  <span class="note-no">{{ row.label }}</span>
+                  {% for san in row.sans %}
+                  <span class="note-san{% if san.yours %} is-you{% endif %}">{{ san.san }}</span>
+                  {% endfor %}
+                </div>
+                {% for comment in row.comments %}
+                <p class="note-comment"><span>{{ comment.san }}</span>{{ comment.text }}</p>
+                {% endfor %}
+              </div>
+              {% endfor %}
+              {% endif %}
+            </div>
+          </div>
+          {% if empty %}
+          <div class="panel result-panel">
+            <div class="eyebrow">Empty line</div>
+            <h2>Nothing to train here yet.</h2>
+            <p class="modal-text">Open the editor and play a few moves onto the board.</p>
+            <a class="btn btn-primary" href="/editor/{{ line_id }}">Edit line</a>
+          </div>
+          {% else if rated %}
+          <div class="panel result-panel">
+            <div class="eyebrow">Logged</div>
+            <h2>{{ rating_label }}.</h2>
+            <p class="modal-text">Next review {{ due_label }}.</p>
+            <div class="result-actions">
+              {% if next_line != "" %}<a class="btn btn-primary" href="/train/{{ next_line }}?queue=1">Next due line</a>{% endif %}
+              <a class="btn btn-quiet" href="/studies/{{ study_id }}">Back to study</a>
+              <a class="btn btn-quiet" href="/home">Home</a>
+            </div>
+          </div>
+          {% else if learn_done %}
+          <div class="panel result-panel">
+            <div class="eyebrow">Line learned</div>
+            <h2>Ready to quiz it?</h2>
+            <p class="modal-text">The same line from the start, without hints. When you finish, you choose how well you remembered it.</p>
+            <div class="result-actions">
+              <a class="btn btn-primary" href="/train/{{ line_id }}?mode=quiz{% if queue %}&queue=1{% endif %}">Start quiz</a>
+              <a class="btn btn-quiet" href="/studies/{{ study_id }}">Back to study</a>
+            </div>
+          </div>
+          {% else if quiz_done %}
+          <div class="panel result-panel">
+            <div class="eyebrow">Quiz complete</div>
+            <h2>How well did you recall it?</h2>
+            <div class="result-stats">
+              <span><strong>{{ accuracy }}%</strong> accuracy</span>
+              <span><strong>{{ misses }}</strong> miss{% if misses != 1 %}es{% endif %}</span>
+            </div>
+            <form class="rating-grid" method="post" action="/train/{{ line_id }}">
+              <input type="hidden" name="action" value="review" />
+              <input type="hidden" name="queue" value="{% if queue %}1{% endif %}" />
+              <button class="rating-btn{% if suggested == "again" %} is-suggested{% endif %}" type="submit" name="rating" value="again"><span>Again</span><small>{{ again_label }}</small>{% if suggested == "again" %}<em>suggested</em>{% endif %}</button>
+              <button class="rating-btn{% if suggested == "hard" %} is-suggested{% endif %}" type="submit" name="rating" value="hard"><span>Hard</span><small>{{ hard_label }}</small>{% if suggested == "hard" %}<em>suggested</em>{% endif %}</button>
+              <button class="rating-btn{% if suggested == "good" %} is-suggested{% endif %}" type="submit" name="rating" value="good"><span>Good</span><small>{{ good_label }}</small>{% if suggested == "good" %}<em>suggested</em>{% endif %}</button>
+              <button class="rating-btn{% if suggested == "easy" %} is-suggested{% endif %}" type="submit" name="rating" value="easy"><span>Easy</span><small>{{ easy_label }}</small>{% if suggested == "easy" %}<em>suggested</em>{% endif %}</button>
+            </form>
+            <p class="rating-help">Your choice sets the next review. The interval adapts as you keep training.</p>
+          </div>
+          {% endif %}
+        </aside>
+      </div>
+    </main>
+    <script src="{{ "/js/sound.js"|asset }}" defer></script>
+    <script src="{{ "/js/board.js"|asset }}" defer></script>
+{% include "app_bottom.html" %}

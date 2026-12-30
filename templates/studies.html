@@ -1,0 +1,66 @@
+{% include "app_top.html" %}
+    <main class="page">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Your library</div>
+          <h1>Studies</h1>
+          <p class="page-subtitle">Repertoires, grouped into chapters and trainable lines.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" type="button" popovertarget="new-study-dialog">New study</button>
+        </div>
+      </div>
+      <div id="studies-content">
+        {% if studies.is_empty() %}
+        <div class="empty-state">
+          <h3>No studies yet</h3>
+          <p>Create your first study, add a chapter, then play your line onto the board.</p>
+          <button class="btn btn-primary" type="button" popovertarget="new-study-dialog">Create a study</button>
+        </div>
+        {% else %}
+        <div class="study-grid">
+          {% for study in studies %}
+          <a class="study-card" href="/studies/{{ study.id }}">
+            <div class="study-card-head">
+              <span class="eyebrow">Study</span>
+              {% if study.due_count > 0 %}<span class="pill pill-due">{{ study.due_count }} due</span>{% endif %}
+            </div>
+            <h3>{{ study.title }}</h3>
+            <p class="study-desc">{% if study.description == "" %}No description yet.{% else %}{{ study.description }}{% endif %}</p>
+            <div class="study-stats">
+              <span><strong>{{ study.chapter_count }}</strong> chapter{% if study.chapter_count != 1 %}s{% endif %}</span>
+              <span><strong>{{ study.line_count }}</strong> line{% if study.line_count != 1 %}s{% endif %}</span>
+              {% if study.new_count > 0 %}<span><strong>{{ study.new_count }}</strong> new</span>{% endif %}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </main>
+    <div class="modal" id="new-study-dialog" popover="auto">
+      <div class="modal-card">
+        <form method="post" action="/studies" novalidate>
+          <div class="modal-head">
+            <div>
+              <div class="eyebrow">New study</div>
+              <h2 class="modal-title">Name your repertoire.</h2>
+            </div>
+            <button class="icon-btn" type="button" popovertarget="new-study-dialog" popovertargetaction="hide" aria-label="Close">×</button>
+          </div>
+          <label class="field">
+            <span>Title</span>
+            <input name="title" type="text" maxlength="100" required placeholder="e.g. White repertoire" />
+          </label>
+          <label class="field">
+            <span>Description <small>optional</small></span>
+            <textarea name="description" rows="3" maxlength="500" placeholder="What is this study for?"></textarea>
+          </label>
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="new-study-dialog" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-primary" type="submit">Create study</button>
+          </div>
+        </form>
+      </div>
+    </div>
+{% include "app_bottom.html" %}

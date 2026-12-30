@@ -1,0 +1,181 @@
+{% include "app_top.html" %}
+    <main class="page editor-page">
+      <div class="editor-crumbs">
+        <a href="/studies/{{ study_id }}">← {{ study_title }}</a>
+        <span>/</span>
+        <span>{{ chapter_title }}</span>
+      </div>
+      <div class="editor-title-row">
+        <input class="title-input" name="title" form="details-form" type="text" maxlength="100" aria-label="Line title" value="{{ line_title }}" required />
+        <div class="editor-title-actions">
+          <span class="status status-new">{% if phase == "quiz" %}In review{% else %}New line{% endif %}</span>
+          <button class="btn btn-small btn-danger-quiet" type="button" popovertarget="delete-line" aria-label="Delete line" title="Delete line">Delete</button>
+        </div>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-board-col">
+          <div class="board-eval-wrap">
+            <form method="post" action="/editor/{{ line_id }}">
+              <input type="hidden" name="action" value="play" />
+              <input type="hidden" name="sel" value="{{ sel }}" />
+              <input type="hidden" name="ply" value="{{ ply_value }}" />
+              <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+              <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+              {% if promo != "" %}<input type="hidden" name="to" value="{{ promo }}" />{% endif %}
+              <div class="board-frame">{{ board_html|safe }}</div>
+            </form>
+            <div class="eval-wrap{% if engine %}{% else %} is-off{% endif %}"{% if engine %}{% else %} aria-hidden="true"{% endif %}>
+              <span class="eval-label" data-eval-label>0.00</span>
+              <div class="eval-bar"><div class="eval-fill is-5" data-eval-fill></div></div>
+            </div>
+          </div>
+          <div class="board-tools">
+            <a class="btn btn-small" href="{{ flip_href }}">Flip</a>
+            {% if move_count > 0 %}
+            <form method="post" action="/editor/{{ line_id }}">
+              <input type="hidden" name="action" value="undo" />
+              <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+              <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+              <button class="btn btn-small" type="submit">Undo</button>
+            </form>
+            {% else %}
+            <button class="btn btn-small" type="button" disabled>Undo</button>
+            {% endif %}
+            <a class="btn btn-small" href="{{ engine_href }}">{% if engine %}Engine on{% else %}Engine off{% endif %}</a>
+          </div>
+          {% if engine %}
+          <div class="engine-panel" data-engine-panel data-action="/editor/{{ line_id }}" data-flip="{% if flip %}1{% endif %}" data-sans="{{ engine_sans }}">
+            <div class="engine-head">
+              <span class="eyebrow">Stockfish Lite</span>
+              <span class="engine-depth">Depth 12 · in your browser</span>
+            </div>
+            <div class="engine-pvs" data-engine-pvs>
+              <div class="engine-line">Loading Stockfish…</div>
+            </div>
+          </div>
+          {% endif %}
+          <div class="editor-hint">Click a piece and its destination, or drag it there. Each move is saved. Click a move in the list to write a note.</div>
+        </section>
+        <aside class="editor-side">
+          <div class="panel editor-panel">
+            <div class="panel-head">
+              <h2>Line</h2>
+              <span class="count-pill">{{ move_count }} plies</span>
+            </div>
+            <div class="line-settings">
+              <form id="details-form" method="post" action="/editor/{{ line_id }}">
+                <input type="hidden" name="action" value="save" />
+                <input type="hidden" name="ply" value="{{ note_ply }}" />
+                <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+                <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+              </form>
+              <label class="field compact">
+                <span>You play</span>
+                <select name="side" form="details-form">
+                  <option value="white" {% if side == "white" %}selected{% endif %}>White</option>
+                  <option value="black" {% if side == "black" %}selected{% endif %}>Black</option>
+                </select>
+              </label>
+              <button class="btn btn-small" type="submit" form="details-form">Save title and side</button>
+              <details class="advanced">
+                <summary>Starting position</summary>
+                <form id="fen-form" method="post" action="/editor/{{ line_id }}">
+                  <input type="hidden" name="action" value="fen" />
+                  <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+                  <div class="fen-row">
+                    <input name="start_fen" class="mono" aria-label="Starting FEN" value="{{ start_fen }}" />
+                    {% if move_count == 0 %}
+                    <button class="btn btn-small" type="submit">Apply</button>
+                    {% else %}
+                    <button class="btn btn-small" type="button" popovertarget="fen-confirm">Apply</button>
+                    {% endif %}
+                  </div>
+                </form>
+                <p class="field-note">Changing the position clears the moves in this line.</p>
+              </details>
+            </div>
+            {% if moves.is_empty() %}
+            <div class="move-list"><div class="move-empty">No moves yet. Play your first move on the board.</div></div>
+            {% else %}
+            <form class="move-list" method="get" action="/editor/{{ line_id }}">
+              <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+              <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+              {% for item in moves %}
+              <button class="move-item{% if item.selected %} is-selected{% endif %}{% if item.has_note %} has-note{% endif %}" type="submit" name="ply" value="{{ item.ply }}">
+                <span class="move-no">{{ item.label }}</span><span class="move-san">{{ item.san }}</span>
+              </button>
+              {% endfor %}
+            </form>
+            {% endif %}
+            {% if has_note %}
+            <form class="comment-box" method="post" action="/editor/{{ line_id }}">
+              <input type="hidden" name="action" value="comment" />
+              <input type="hidden" name="ply" value="{{ note_ply }}" />
+              <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+              <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+              <div class="comment-head">
+                <span>Note on <strong>{{ note_san }}</strong></span>
+                <span class="comment-hint">optional</span>
+              </div>
+              <textarea name="comment" rows="3" maxlength="2000" placeholder="Why this move? A plan, a trap, a memory hook…">{{ note_comment }}</textarea>
+              <div class="comment-foot">
+                <button class="btn btn-small" type="submit">Save note</button>
+                <button class="btn btn-small btn-danger-quiet" type="button" popovertarget="truncate-move">Delete this move and the rest</button>
+              </div>
+            </form>
+            {% endif %}
+            <div class="editor-actions">
+              <span class="save-state">{{ save_state }}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <div id="modal-root">
+    <div class="modal" id="delete-line" popover="auto">
+      <div class="modal-card">
+        <h2 class="modal-title">Delete this line?</h2>
+        <p class="modal-text">The moves, notes, and review history for this line will be deleted.</p>
+        <form method="post" action="/editor/{{ line_id }}/delete">
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="delete-line" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-danger" type="submit">Delete line</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% if has_note %}
+    <div class="modal" id="truncate-move" popover="auto">
+      <div class="modal-card">
+        <h2 class="modal-title">Delete from {{ note_san }}?</h2>
+        <p class="modal-text">This move and every move after it will be removed. Notes on the deleted moves go too.</p>
+        <form method="post" action="/editor/{{ line_id }}">
+          <input type="hidden" name="action" value="truncate" />
+          <input type="hidden" name="ply" value="{{ note_ply }}" />
+          <input type="hidden" name="flip" value="{% if flip %}1{% endif %}" />
+          <input type="hidden" name="engine" value="{% if engine %}1{% endif %}" />
+          <div class="modal-actions">
+            <button class="btn btn-quiet" type="button" popovertarget="truncate-move" popovertargetaction="hide">Cancel</button>
+            <button class="btn btn-danger" type="submit">Delete moves</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+    {% if move_count > 0 %}
+    <div class="modal" id="fen-confirm" popover="auto">
+      <div class="modal-card">
+        <h2 class="modal-title">Replace the starting position?</h2>
+        <p class="modal-text">All moves in this line will be cleared so they can be re-entered from the new position.</p>
+        <div class="modal-actions">
+          <button class="btn btn-quiet" type="button" popovertarget="fen-confirm" popovertargetaction="hide">Cancel</button>
+          <button class="btn btn-danger" type="submit" form="fen-form">Clear and apply</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    </div>
+    <script src="{{ "/js/sound.js"|asset }}" defer></script>
+    <script src="{{ "/js/board.js"|asset }}" defer></script>
+    <script src="{{ "/js/engine.js"|asset }}" defer></script>
+{% include "app_bottom.html" %}

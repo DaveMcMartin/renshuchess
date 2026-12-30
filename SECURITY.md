@@ -10,7 +10,7 @@ Do not open a public issue with exploit details, tokens, account data, or a work
 
 ## Scope
 
-This policy covers the hosted instance at `renshuchess.davidmartins.net` and the source in this repository. Reports about Cloudflare infrastructure should go to Cloudflare through its own security process.
+This policy covers the hosted instance at `renshuchess.davidmartins.net` and the source in this repository. Reports about the VPS or mail provider should go to those operators.
 
 ## What to include
 
